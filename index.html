@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SMBP 2.4 — Frog Systems (Digestive • Lungs • Heart)</title>
+
+<!-- Robust docx loader; falls back to .doc automatically if network blocks CDNs -->
+<script src="https://unpkg.com/docx@8.5.0/build/index.js" defer onload="window._docxReady=true"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.js" defer onload="window._docxReady=true"></script>
+
+<style>
+  :root{
+    --bg:#0b1220; --panel:#0f172a; --ink:#e5e7eb; --muted:#93a3b8;
+    --brand:#60a5fa; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+    --glass:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.12);
+    --ring:0 0 0 3px rgba(96,165,250,.35); --shadow:0 10px 30px rgba(0,0,0,.35);
+    --glowG: drop-shadow(0 0 6px rgba(34,197,94,.75));
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:ui-sans-serif,system-ui,"Segoe UI",Arial,"Noto Sans Thai",sans-serif;
+    color:var(--ink);
+    background: radial-gradient(1200px 800px at 10% 0%, #111827 0%, #0b1220 35%, #080d19 100%);
+  }
+  .wrap{max-width:1200px;margin:0 auto;padding:20px}
+  header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .title{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#1d2a44,#0f172a);padding:10px 16px;border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--glass2)}
+  .badge{font-size:.85rem;color:#cbd5e1;opacity:.9}
+  .controls{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{background:linear-gradient(180deg,#17223a,#0f172a);border:1px solid var(--glass2); color:var(--ink); padding:10px 14px; border-radius:12px;cursor:pointer; transition:.2s transform, .2s background; box-shadow:var(--shadow);}
+  .btn:hover{transform:translateY(-1px); background:#111b2f}
+  .btn[disabled]{opacity:.6; cursor:not-allowed}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+  .tab{padding:10px 12px;border-radius:12px;background:rgba(96,165,250,.12);border:1px solid rgba(96,165,250,.25);cursor:pointer}
+  .tab.active{background:rgba(96,165,250,.22)}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));border:1px solid var(--glass2); border-radius:18px; padding:20px; box-shadow:var(--shadow);}
+  .grid{display:grid;gap:16px}
+  @media(min-width:900px){ .grid.two{grid-template-columns:1fr 1fr} }
+  .field{display:flex;gap:8px;flex-wrap:wrap}
+  .field input,.field select,.field textarea{background:rgba(255,255,255,.08); color:var(--ink); border:1px solid var(--glass2); border-radius:10px; padding:10px 12px;width:100%;}
+  label{font-size:.92rem;color:#cbd5e1}
+  .emoji-xl{font-size:56px} .emoji-lg{font-size:40px}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--glass2)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .muted{color:#93a3b8}
+  .sep{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent); margin:10px 0 14px}
+  .hidden{display:none}
+  .mini{font-size:.86rem}
+  .gauge{height:24px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--glass2);overflow:hidden}
+  .gauge>div{height:100%;background:linear-gradient(90deg,#22c55e,#60a5fa);width:0%}
+  .chip{font-size:.9rem;padding:6px 10px;border-radius:999px;border:1px solid var(--glass2);background:rgba(255,255,255,.06);margin:4px 6px 0 0;user-select:none}
+  .chip.selected{outline:var(--ring)}
+  .drop{min-height:60px;width:100%}
+  .drop.highlight{outline:var(--ring)}
+  li.active{background:rgba(96,165,250,.18);border-radius:8px;padding:4px}
+  #exportStatus{font-size:.85rem;margin-left:8px}
+
+  /* SVG */
+  .organ{fill:rgba(255,255,255,.06);stroke:#9ca3af}
+  .hit{cursor:pointer;transition:.2s}
+  .hit:hover{filter:var(--glowG)}
+  .selectedGlow{filter:var(--glowG)}
+  .blue{fill:none;stroke:#93c5fd}
+  .red{fill:none;stroke:#fca5a5}
+  .green{fill:none;stroke:#86efac}
+  .label{fill:#e5e7eb}
+  .frog{fill:rgba(255,255,255,.03);stroke:#64748b}
+  .alveoli{fill:rgba(147,197,253,.16);stroke:#93c5fd}
+  .pin line{stroke:#cbd5e1;opacity:.9}
+  .pin circle{fill:#1f2937;stroke:#cbd5e1}
+  .pin text{fill:#e5e7eb;font-size:12px;paint-order:stroke;stroke:#0b1220;stroke-width:.6px}
+  .legend{display:flex;gap:8px;flex-wrap:wrap}
+  .legend .dot{width:10px;height:10px;border-radius:999px;display:inline-block;margin-right:6px}
+  .legend .b{background:#93c5fd}.legend .r{background:#fca5a5}.legend .g{background:#86efac}
+  .seg{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
+  .seg button{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--glass2);color:var(--ink);cursor:pointer}
+  .seg button.active{background:rgba(96,165,250,.22);border-color:rgba(96,165,250,.5)}
+  .toolrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+  .qblock{border:1px dashed rgba(255,255,255,.22); padding:12px; border-radius:12px}
+  #infoBar{font-size:.9rem;color:#d1d5db}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title">
+      <div class="emoji-xl">🐸</div>
+      <div>
+        <div style="font-weight:800;font-size:1.15rem">App • Frog Systems (Digestive • Lungs • Heart)</div>
+        <div class="badge">Chalermkwansatree School • Teachers: MD Showket Hasan | Teacher Aoi</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="langBtn" class="btn">ภาษาไทย / English</button>
+      <button id="teacherBtn" class="btn">Teacher Mode <span id="teachDot" style="width:8px;height:8px;border-radius:999px;background:#94a3b8;display:inline-block;margin-left:6px"></span></button>
+      <button id="exportBtn" class="btn">📘 Export Report (.docx/.doc)</button><span id="exportStatus" class="muted mini"></span>
+    </div>
+  </header>
+
+  <!-- STUDENT INFO -->
+  <section class="card">
+    <div class="grid two">
+      <div>
+        <div class="row"><span class="emoji-lg">🪪</span><strong data-i18n="studentInfo">Student Information</strong></div>
+        <div class="sep"></div>
+        <div class="field">
+          <div class="grow">
+            <label data-i18n="name">Student Name</label>
+            <input id="sName" placeholder="e.g., Arisa P."/>
+          </div>
+          <div style="width:160px">
+            <label data-i18n="number">Student Number</label>
+            <input id="sNum" placeholder="e.g., 80231"/>
+          </div>
+          <div style="width:120px">
+            <label data-i18n="grade">Grade</label>
+            <input id="sGrade" value="8"/>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="row"><span class="emoji-lg">🎯</span><strong data-i18n="targets">Learning Targets</strong></div>
+        <div class="sep"></div>
+        <ul class="mini" style="margin:0 0 6px 18px">
+          <li data-i18n="t1">Trace food, air, and blood flow in a frog.</li>
+          <li data-i18n="t2">Recognize key organs and unique frog features (3-chamber heart, buccal pumping, cloaca).</li>
+          <li data-i18n="t3">Use simulators to predict outcomes (digestion time, ventilation, circulation).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAV -->
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab active" data-tab="explore">🗺️ <span data-i18n="tabExplore">Explore</span></button>
+    <button class="tab" data-tab="animate">🎞️ <span data-i18n="tabAnimate">Animate</span></button>
+    <button class="tab" data-tab="simulate">🔧 <span data-i18n="tabSim">Simulate</span></button>
+    <button class="tab" data-tab="check">🧪 <span data-i18n="tabCheck">Check</span></button>
+    <button class="tab" data-tab="reflect">📝 <span data-i18n="tabReflect">Reflect</span></button>
+    <button class="tab" data-tab="teacher">👩‍🏫 <span data-i18n="tabTeacher">Teacher</span></button>
+  </nav>
+
+  <!-- SYSTEM SWITCHER -->
+  <div class="seg">
+    <button class="sysBtn active" data-sys="digestive">🍽️ <span data-i18n="sysDig">Digestive</span></button>
+    <button class="sysBtn" data-sys="resp">🌬️ <span data-i18n="sysResp">Lungs</span></button>
+    <button class="sysBtn" data-sys="heart">❤️ <span data-i18n="sysHeart">Heart</span></button>
+  </div>
+
+  <!-- ========== EXPLORE ========== -->
+  <section id="explore" class="card">
+    <div id="infoBar">Selected: —</div>
+
+    <!-- DIGESTIVE -->
+    <div id="exp-digestive">
+      <div class="row"><span class="emoji-xl">🍽️</span>
+        <div><h3 style="margin:0" data-i18n="expDigTitle">Explore: Frog Digestive System</h3>
+          <div class="muted mini" data-i18n="expHint">Tap parts to highlight • Use label density for more names.</div></div>
+      </div>
+      <div class="toolrow">
+        <label>Label density:
+          <select id="digDensity"><option value="basic">Basic</option><option value="detail" selected>Detailed</option></select>
+        </label>
+        <button class="btn" onclick="clearHighlights()">Reset highlights</button>
+        <div class="legend mini"><span class="dot g"></span>food path</div>
+      </div>
+      <div class="sep"></div>
+
+      <svg id="svgExpDig" viewBox="0 0 880 360" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--glass2);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.06))">
+        <path d="M80,260 C140,200 160,180 180,170 C220,150 240,150 280,160 C320,130 360,120 420,120 C480,120 520,130 560,160 C600,150 640,150 680,170 C700,180 720,200 780,260" class="frog"></path>
+        <path id="d-mouth" class="organ hit" data-name="Mouth / Pharynx" d="M260,145 C300,145 320,150 340,160"/>
+        <path id="d-esoph" class="organ hit" data-name="Esophagus" d="M340,160 C360,170 370,180 380,190"/>
+        <ellipse id="d-stomach" class="organ hit" data-name="Stomach" cx="420" cy="200" rx="45" ry="28"/>
+        <ellipse id="d-liverL" class="organ hit" data-name="Liver (left lobe)" cx="400" cy="168" rx="26" ry="14"/>
+        <ellipse id="d-liverR" class="organ hit" data-name="Liver (right lobe)" cx="445" cy="168" rx="26" ry="14"/>
+        <ellipse id="d-pancreas" class="organ hit" data-name="Pancreas" cx="450" cy="220" rx="18" ry="11"/>
+        <circle id="d-gall" class="organ hit" data-name="Gall bladder" cx="480" cy="230" r="12"/>
+        <circle id="d-spleen" class="organ hit" data-name="Spleen" cx="500" cy="210" r="10"/>
+        <path id="d-small" class="organ hit" data-name="Small intestine (duodenum → jejunum/ileum)" d="M460,205 C500,220 520,240 520,260 C520,280 500,290 470,290 C440,290 420,280 410,270 C400,260 390,250 390,240"/>
+        <path id="d-large" class="organ hit" data-name="Large intestine" d="M410,270 C430,300 480,310 520,305"/>
+        <path id="d-cloaca" class="organ hit" data-name="Cloaca" d="M520,305 C560,308 590,308 620,300"/>
+        <defs><marker id="arrDig2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><polygon points="0 0,6 3,0 6" fill="#86efac"></polygon></marker></defs>
+        <path d="M 250 145 C 300 145 320 150 340 160
+                 C 360 170 370 180 380 190
+                 C 400 200 420 205 440 205
+                 C 490 205 520 230 520 260
+                 C 520 285 485 300 460 300
+                 C 430 300 400 285 390 270
+                 C 380 255 380 235 390 220
+                 C 405 200 430 195 470 210
+                 C 520 225 560 260 620 300" stroke-width="3.5" class="green" marker-end="url(#arrDig2)"></path>
+
+        <!-- Pins: basic -->
+        <g class="pin" data-level="basic"><line x1="420" y1="200" x2="380" y2="210"/><circle cx="380" cy="210" r="4"/><text x="344" y="214">Stomach</text></g>
+        <g class="pin" data-level="basic"><line x1="470" y1="290" x2="520" y2="320"/><circle cx="520" cy="320" r="4"/><text x="530" y="324">Large intestine</text></g>
+        <g class="pin" data-level="basic"><line x1="390" y1="240" x2="350" y2="255"/><circle cx="350" cy="255" r="4"/><text x="295" y="260">Small intestine</text></g>
+        <g class="pin" data-level="basic"><line x1="620" y1="300" x2="660" y2="295"/><circle cx="660" cy="295" r="4"/><text x="670" y="298">Cloaca</text></g>
+        <!-- Pins: detailed -->
+        <g class="pin" data-level="detail"><line x1="338" y1="158" x2="300" y2="150"/><circle cx="300" cy="150" r="4"/><text x="235" y="154">Esophagus</text></g>
+        <g class="pin" data-level="detail"><line x1="260" y1="145" x2="215" y2="140"/><circle cx="215" cy="140" r="4"/><text x="150" y="144">Mouth / Pharynx</text></g>
+        <g class="pin" data-level="detail"><line x1="400" y1="168" x2="370" y2="150"/><circle cx="370" cy="150" r="4"/><text x="305" y="154">Liver (left lobe)</text></g>
+        <g class="pin" data-level="detail"><line x1="445" y1="168" x2="480" y2="150"/><circle cx="480" cy="150" r="4"/><text x="490" y="154">Liver (right lobe)</text></g>
+        <g class="pin" data-level="detail"><line x1="480" y1="230" x2="525" y2="230"/><circle cx="525" cy="230" r="4"/><text x="536" y="234">Gall bladder</text></g>
+        <g class="pin" data-level="detail"><line x1="450" y1="220" x2="470" y2="205"/><circle cx="470" cy="205" r="4"/><text x="480" y="208">Pancreas</text></g>
+        <g class="pin" data-level="detail"><line x1="500" y1="210" x2="545" y2="200"/><circle cx="545" cy="200" r="4"/><text x="555" y="204">Spleen</text></g>
+      </svg>
+    </div>
+
+    <!-- RESP -->
+    <div id="exp-resp" class="hidden">
+      <div class="row"><span class="emoji-xl">🌬️</span>
+        <div><h3 style="margin:0" data-i18n="expRespTitle">Explore: Frog Lungs (Buccal Pumping)</h3>
+          <div class="muted mini" data-i18n="expHint">Tap parts to highlight • Use label density for more names.</div></div>
+      </div>
+      <div class="toolrow">
+        <label>Label density:
+          <select id="respDensity"><option value="basic">Basic</option><option value="detail" selected>Detailed</option></select>
+        </label>
+        <button class="btn" onclick="clearHighlights()">Reset highlights</button>
+        <div class="legend mini"><span class="dot b"></span>air in &nbsp; <span class="dot r"></span>air out</div>
+      </div>
+      <div class="sep"></div>
+
+      <svg id="svgExpResp" viewBox="0 0 880 360" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--glass2);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.06))">
+        <rect id="r-nares" class="organ hit" data-name="External nares (nostrils)" x="410" y="130" width="60" height="24" rx="8"></rect>
+        <rect id="r-glottis" class="organ hit" data-name="Glottis" x="430" y="160" width="20" height="16" rx="4"></rect>
+        <rect id="r-trach" class="organ hit" data-name="Short trachea" x="438" y="176" width="4" height="12"></rect>
+        <ellipse id="r-lungL" class="organ hit" data-name="Left lung" cx="380" cy="220" rx="60" ry="40"></ellipse>
+        <ellipse id="r-lungR" class="organ hit" data-name="Right lung" cx="500" cy="220" rx="60" ry="40"></ellipse>
+        <circle id="r-alvL" class="alveoli hit" data-name="Faveoli (lung chambers)" cx="380" cy="220" r="12"></circle>
+        <circle id="r-alvR" class="alveoli hit" data-name="Faveoli (lung chambers)" cx="500" cy="220" r="12"></circle>
+        <text x="418" y="120" class="label">Buccal cavity</text>
+        <text x="392" y="154" class="label">Mouth floor</text>
+        <defs>
+          <marker id="arrB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><polygon points="0 0,6 3,0 6" fill="#93c5fd"></polygon></marker>
+          <marker id="arrR" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><polygon points="0 0,6 3,0 6" fill="#fca5a5"></polygon></marker>
+        </defs>
+        <path d="M 440 120 C 440 125 440 135 440 140" class="blue" stroke-width="3.5" marker-end="url(#arrB)"></path>
+        <path d="M 440 170 C 420 185 400 200 380 220" class="blue" stroke-width="3.5" marker-end="url(#arrB)"></path>
+        <path d="M 440 170 C 460 185 480 200 500 220" class="blue" stroke-width="3.5" marker-end="url(#arrB)"></path>
+        <path d="M 440 140 C 440 130 440 125 440 120" class="red" stroke-width="3.5" marker-end="url(#arrR)" opacity=".8"></path>
+        <!-- Pins: basic -->
+        <g class="pin" data-level="basic"><line x1="430" y1="168" x2="470" y2="168"/><circle cx="470" cy="168" r="4"/><text x="478" y="172">Glottis</text></g>
+        <g class="pin" data-level="basic"><line x1="500" y1="220" x2="560" y2="220"/><circle cx="560" cy="220" r="4"/><text x="568" y="224">Right lung</text></g>
+        <g class="pin" data-level="basic"><line x1="380" y1="220" x2="320" y2="220"/><circle cx="320" cy="220" r="4"/><text x="235" y="224">Left lung</text></g>
+        <!-- Pins: detailed -->
+        <g class="pin" data-level="detail"><line x1="410" y1="140" x2="375" y2="128"/><circle cx="375" cy="128" r="4"/><text x="290" y="132">External nares</text></g>
+        <g class="pin" data-level="detail"><line x1="470" y1="142" x2="510" y2="128"/><circle cx="510" cy="128" r="4"/><text x="520" y="132">Buccal cavity</text></g>
+        <g class="pin" data-level="detail"><line x1="440" y1="182" x2="480" y2="188"/><circle cx="480" cy="188" r="4"/><text x="490" y="192">Short trachea</text></g>
+        <g class="pin" data-level="detail"><line x1="380" y1="232" x2="335" y2="255"/><circle cx="335" cy="255" r="4"/><text x="245" y="259">Faveoli (alveoli)</text></g>
+        <g class="pin" data-level="detail"><line x1="500" y1="232" x2="540" y2="255"/><circle cx="540" cy="255" r="4"/><text x="548" y="259">Faveoli (alveoli)</text></g>
+        <g class="pin" data-level="detail"><line x1="620" y1="300" x2="660" y2="305"/><circle cx="660" cy="305" r="4"/><text x="670" y="309">Skin respiration</text></g>
+      </svg>
+    </div>
+
+    <!-- HEART -->
+    <div id="exp-heart" class="hidden">
+      <div class="row"><span class="emoji-xl">❤️</span>
+        <div><h3 style="margin:0" data-i18n="expHeartTitle">Explore: Frog Heart (3 Chambers)</h3>
+          <div class="muted mini" data-i18n="expHint">Tap parts to highlight • Use label density for more names.</div></div>
+      </div>
+      <div class="toolrow">
+        <label>Label density:
+          <select id="heartDensity"><option value="basic">Basic</option><option value="detail" selected>Detailed</option></select>
+        </label>
+        <button class="btn" onclick="clearHighlights()">Reset highlights</button>
+        <div class="legend mini"><span class="dot b"></span>to lungs/skin &nbsp; <span class="dot r"></span>to body</div>
+      </div>
+      <div class="sep"></div>
+
+      <svg id="svgExpHeart" viewBox="0 0 880 360" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--glass2);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.06))">
+        <path id="h-vent" class="organ hit" data-name="Ventricle (single mixing chamber)" d="M430,220 C390,210 360,190 350,170 C330,130 360,110 390,120 C405,125 415,135 430,150 C445,135 455,125 470,120 C500,110 530,130 510,170 C500,190 470,210 430,220 Z"></path>
+        <path id="h-ra" class="organ hit" data-name="Right Atrium (deoxygenated in)" d="M390,132 C380,130 372,126 365,120 C360,116 360,110 368,108 C380,106 392,114 398,122 C402,128 398,133 390,132 Z"></path>
+        <path id="h-la" class="organ hit" data-name="Left Atrium (oxygenated in)" d="M462,132 C472,130 480,126 487,120 C492,116 492,110 484,108 C472,106 460,114 454,122 C450,128 454,133 462,132 Z"></path>
+        <path id="h-conus" class="organ hit" data-name="Conus arteriosus (spiral valve)" d="M510 150 C 530 145 540 135 540 120" fill="none" stroke="#9ca3af"></path>
+        <path id="h-pulmo" class="blue hit" data-name="Pulmocutaneous arch → lungs/skin" d="M 430 170 C 450 180 520 200 560 210" stroke-width="3.5"></path>
+        <path id="h-systemic" class="red hit" data-name="Systemic arch → body" d="M 430 170 C 420 180 360 200 320 210" stroke-width="3.5"></path>
+        <!-- Pins: basic -->
+        <g class="pin" data-level="basic"><line x1="430" y1="200" x2="430" y2="235"/><circle cx="430" cy="235" r="4"/><text x="392" y="256">Ventricle</text></g>
+        <g class="pin" data-level="basic"><line x1="392" y1="132" x2="350" y2="118"/><circle cx="350" cy="118" r="4"/><text x="290" y="122">Right atrium</text></g>
+        <g class="pin" data-level="basic"><line x1="462" y1="132" x2="505" y2="118"/><circle cx="505" cy="118" r="4"/><text x="515" y="122">Left atrium</text></g>
+        <g class="pin" data-level="basic"><line x1="510" y1="150" x2="550" y2="150"/><circle cx="550" cy="150" r="4"/><text x="560" y="154">Conus (spiral valve)</text></g>
+        <!-- Pins: detailed -->
+        <g class="pin" data-level="detail"><line x1="560" y1="210" x2="600" y2="215"/><circle cx="600" cy="215" r="4"/><text x="610" y="219">Pulmocutaneous arch</text></g>
+        <g class="pin" data-level="detail"><line x1="320" y1="210" x2="280" y2="215"/><circle cx="280" cy="215" r="4"/><text x="190" y="219">Systemic arch (to body)</text></g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ========== ANIMATE ========== -->
+  <section id="animate" class="card hidden">
+    <div class="row">
+      <span class="emoji-xl">🎬</span>
+      <div>
+        <h3 style="margin:0" data-i18n="animTitle">System Animation</h3>
+        <div class="muted mini" id="animHint">Digestive: peristalsis • Lungs: buccal pumping • Heart: 3-chamber flow</div>
+      </div>
+    </div>
+    <div class="sep"></div>
+
+    <div class="grid two">
+      <div>
+        <!-- DIGESTIVE ANIM -->
+        <svg id="svg-dig" viewBox="0 0 880 360" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--glass2)">
+          <defs><marker id="arrDig" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><polygon points="0 0,6 3,0 6" fill="#86efac"></polygon></marker></defs>
+          <path id="digPath" d="M 250 145 C 300 145 320 150 340 160 C 360 170 370 180 380 190
+                                C 400 200 420 205 440 205
+                                C 490 205 520 230 520 260
+                                C 520 285 485 300 460 300
+                                C 430 300 400 285 390 270
+                                C 380 255 380 235 390 220
+                                C 405 200 430 195 470 210
+                                C 520 225 560 260 590 300" class="green" stroke-width="4" marker-end="url(#arrDig)"></path>
+          <circle id="digDot" r="7" cx="250" cy="145" fill="#86efac" stroke="#fff" stroke-width="1.2"></circle>
+        </svg>
+
+        <!-- RESP ANIM -->
+        <svg id="svg-resp" class="hidden" viewBox="0 0 880 360" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--glass2)">
+          <defs>
+            <marker id="arrB2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><polygon points="0 0,6 3,0 6" fill="#93c5fd"></polygon></marker>
+            <marker id="arrR2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><polygon points="0 0,6 3,0 6" fill="#fca5a5"></polygon></marker>
+          </defs>
+          <rect id="buccal" x="410" y="130" width="60" height="24" rx="8" class="organ"></rect>
+          <rect id="glottis" x="430" y="160" width="20" height="16" rx="4" class="organ"></rect>
+          <ellipse id="lungL" cx="380" cy="220" rx="60" ry="40" class="organ"></ellipse>
+          <ellipse id="lungR" cx="500" cy="220" rx="60" ry="40" class="organ"></ellipse>
+          <path id="airIn" d="M 440 120 C 440 125 440 135 440 140" class="blue" stroke-width="4" marker-end="url(#arrB2)" opacity=".7"></path>
+          <path id="toL" d="M 440 170 C 420 185 400 200 380 220" class="blue" stroke-width="4" marker-end="url(#arrB2)" opacity=".7"></path>
+          <path id="toR" d="M 440 170 C 460 185 480 200 500 220" class="blue" stroke-width="4" marker-end="url(#arrB2)" opacity=".7"></path>
+          <path id="airOut" d="M 440 140 C 440 130 440 125 440 120" class="red" stroke-width="4" marker-end="url(#arrR2)" opacity=".5"></path>
+          <circle id="air1" r="6" cx="440" cy="120" fill="#93c5fd" stroke="#fff" stroke-width="1.2"></circle>
+          <circle id="air2" r="6" cx="440" cy="120" fill="#93c5fd" stroke="#fff" stroke-width="1.2"></circle>
+        </svg>
+
+        <!-- HEART ANIM -->
+        <svg id="svg-heart" class="hidden" viewBox="0 0 880 360" style="width:100%;height:auto;border-radius:16px;border:1px solid var(--glass2)">
+          <defs>
+            <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><polygon points="0 0,6 3,0 6" fill="#93c5fd"></polygon></marker>
+            <marker id="arrRed"  markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><polygon points="0 0,6 3,0 6" fill="#fca5a5"></polygon></marker>
+          </defs>
+          <path id="vent" d="M430,220 C390,210 360,190 350,170 C330,130 360,110 390,120 C405,125 415,135 430,150 C445,135 455,125 470,120 C500,110 530,130 510,170 C500,190 470,210 430,220 Z" class="organ"></path>
+          <path id="hb1" d="M 360 110 C 370 130 380 140 410 160" class="blue" stroke-width="4" marker-end="url(#arrBlue)" opacity=".7"></path>
+          <path id="hb2" d="M 510 160 C 520 140 530 130 540 120" class="red"  stroke-width="4" marker-end="url(#arrRed)"  opacity=".7"></path>
+          <path id="hb3" d="M 430 170 C 450 180 520 200 560 210" class="blue" stroke-width="4" marker-end="url(#arrBlue)" opacity=".7"></path>
+          <path id="hb4" d="M 430 170 C 420 180 360 200 320 210" class="red"  stroke-width="4" marker-end="url(#arrRed)"  opacity=".7"></path>
+          <circle id="bdot" r="6" cx="360" cy="110" fill="#93c5fd" stroke="#fff" stroke-width="1.2"></circle>
+          <circle id="rdot" r="6" cx="510" cy="160" fill="#fca5a5" stroke="#fff" stroke-width="1.2"></circle>
+        </svg>
+
+        <div class="row" style="margin-top:10px">
+          <button id="playBtn" class="btn">▶️ <span data-i18n="play">Play</span></button>
+          <button id="pauseBtn" class="btn">⏸️ <span data-i18n="pause">Pause</span></button>
+          <button id="restartBtn" class="btn">🔁 Restart</button>
+          <span class="pill"><span class="emoji-lg">🎯</span> <span class="mini" id="nowStep">Ready</span></span>
+        </div>
+      </div>
+
+      <div>
+        <div class="qblock" style="margin:10px 0">
+          <strong data-i18n="animStepsTitle">Flow steps:</strong>
+          <ol class="mini" id="animSteps" style="margin-left:18px"></ol>
+        </div>
+        <div id="animChips" class="qblock" style="margin:10px 0"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== SIMULATE ========== -->
+  <section id="simulate" class="card hidden">
+    <div id="sim-dig">
+      <div class="row"><span class="emoji-xl">🧪</span>
+        <div><h3 style="margin:0" data-i18n="simDigTitle">Digestive Simulator</h3>
+          <div class="muted mini" data-i18n="simDigHint">Adjust peristalsis speed, meal type, and hydration to estimate digestion time.</div></div>
+      </div>
+      <div class="sep"></div>
+      <div class="grid two">
+        <div>
+          <label>Peristalsis Speed (%): <span id="perVal" class="pill">60</span></label>
+          <input id="per" type="range" min="20" max="120" value="60"/>
+          <label>Meal Type: <span id="mealVal" class="pill">Mixed</span></label>
+          <select id="meal"><option value="mixed">Mixed</option><option value="protein">High Protein</option><option value="fat">High Fat</option><option value="carb">High Carb</option></select>
+          <label>Hydration (%): <span id="hydVal" class="pill">60</span></label>
+          <input id="hyd" type="range" min="0" max="100" value="60"/>
+        </div>
+        <div>
+          <div class="row"><span class="emoji-lg">📊</span><strong data-i18n="output">Output</strong></div>
+          <div style="font-size:1.2rem;margin:6px 0">
+            <div>Estimated Digestion Time: <b><span id="digTime">10.5</span></b> hours</div>
+            <div>Absorption Indicator: <b><span id="absorbText">Normal</span></b></div>
+          </div>
+          <div class="gauge"><div id="digBar"></div></div>
+          <div class="mini muted" id="simDigComment">Higher peristalsis & hydration → faster; high-fat meals slow it down.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sim-resp" class="hidden">
+      <div class="row"><span class="emoji-xl">🧪</span>
+        <div><h3 style="margin:0" data-i18n="simRespTitle">Breathing Simulator (Buccal Pump)</h3>
+          <div class="muted mini" data-i18n="simRespHint">Adjust buccal pump rate, lung volume, and skin respiration %.</div></div>
+      </div>
+      <div class="sep"></div>
+      <div class="grid two">
+        <div>
+          <label>Buccal Pump Rate (cycles/min): <span id="bpVal" class="pill">20</span></label>
+          <input id="bpr" type="range" min="5" max="50" value="20"/>
+          <label>Lung Volume (mL): <span id="lvVal" class="pill">40</span></label>
+          <input id="lvol" type="range" min="20" max="100" value="40"/>
+          <label>Skin Respiration (% O₂ uptake): <span id="skinVal" class="pill">25</span></label>
+          <input id="skin" type="range" min="0" max="60" value="25"/>
+        </div>
+        <div>
+          <div class="row"><span class="emoji-lg">📊</span><strong data-i18n="output">Output</strong></div>
+          <div style="font-size:1.2rem;margin:6px 0">
+            <div>Ventilation (mL/min): <b><span id="ventNum">800</span></b></div>
+            <div>O₂ Indicator: <b><span id="o2Text">Normal</span></b></div>
+          </div>
+          <div class="gauge"><div id="ventBar"></div></div>
+          <div class="mini muted" id="simRespComment">More cycles/volume → more ventilation; skin % raises O₂ independently.</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="sim-heart" class="hidden">
+      <div class="row"><span class="emoji-xl">🧪</span>
+        <div><h3 style="margin:0" data-i18n="simHeartTitle">Circulation Simulator (3-Chamber)</h3>
+          <div class="muted mini" data-i18n="simHeartHint">Adjust Heart Rate and Mixing Level (in ventricle) to estimate systemic O₂.</div></div>
+      </div>
+      <div class="sep"></div>
+      <div class="grid two">
+        <div>
+          <label>Heart Rate (bpm): <span id="hrVal" class="pill">40</span></label>
+          <input id="hr" type="range" min="20" max="90" value="40"/>
+          <label>Mixing Level in Ventricle (0=separated, 100=full mix): <span id="mixVal" class="pill">35</span></label>
+          <input id="mix" type="range" min="0" max="100" value="35"/>
+        </div>
+        <div>
+          <div class="row"><span class="emoji-lg">📊</span><strong data-i18n="output">Output</strong></div>
+          <div style="font-size:1.2rem;margin:6px 0">
+            <div>Relative Cardiac Output: <b><span id="coNum">2.4</span></b> L/min (scaled)</div>
+            <div>Estimated Systemic O₂: <b><span id="sysO2">85</span>%</b></div>
+          </div>
+          <div class="gauge"><div id="coBar"></div></div>
+          <div class="mini muted" id="simHeartComment">Higher HR raises CO; higher mixing lowers systemic O₂ due to deoxygenated mixing.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CHECK (Quizzes) ========== -->
+  <section id="check" class="card hidden">
+    <div class="row"><span class="emoji-xl">🧠</span>
+      <div><h3 style="margin:0" data-i18n="quizTitle">Check Your Understanding</h3>
+      <div class="muted mini" data-i18n="quizHint">Each system: label parts, order a flow, then answer MCQs.</div></div>
+    </div>
+    <div class="sep"></div>
+
+    <!-- Digestive Quiz -->
+    <div id="quiz-dig" class="qblock">
+      <h4>🍽️ Digestive Quiz</h4>
+      <div class="grid two">
+        <div>
+          <strong>1) Labels</strong>
+          <div class="row mini muted" style="margin:6px 0">Drag or tap a label, then tap a box.</div>
+          <div id="labels-dig">
+            <span class="chip dchip" draggable="true" data-key="mouth">Mouth</span>
+            <span class="chip dchip" draggable="true" data-key="stomach">Stomach</span>
+            <span class="chip dchip" draggable="true" data-key="small">Small Intestine</span>
+            <span class="chip dchip" draggable="true" data-key="cloaca">Cloaca</span>
+          </div>
+          <div class="grid two" style="margin-top:8px" id="drops-dig">
+            <div><div class="mini muted">Mouth</div><div class="pill drop" data-accept="mouth"></div></div>
+            <div><div class="mini muted">Stomach</div><div class="pill drop" data-accept="stomach"></div></div>
+            <div><div class="mini muted">Small Intestine</div><div class="pill drop" data-accept="small"></div></div>
+            <div><div class="mini muted">Cloaca</div><div class="pill drop" data-accept="cloaca"></div></div>
+          </div>
+        </div>
+        <div>
+          <strong>2) Order the food path (top = first)</strong>
+          <div id="order-dig" class="qblock" style="margin:0">
+            <div class="chip dchip" draggable="true">Mouth</div>
+            <div class="chip dchip" draggable="true">Esophagus</div>
+            <div class="chip dchip" draggable="true">Stomach</div>
+            <div class="chip dchip" draggable="true">Small Intestine</div>
+            <div class="chip dchip" draggable="true">Large Intestine</div>
+            <div class="chip dchip" draggable="true">Cloaca</div>
+          </div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="grid two">
+        <div class="qblock"><div>MCQ1. Most nutrient absorption occurs in the…</div>
+          <label><input type="radio" name="qd1" value="a"> Stomach</label><br/>
+          <label><input type="radio" name="qd1" value="b"> Small intestine</label><br/>
+          <label><input type="radio" name="qd1" value="c"> Cloaca</label>
+        </div>
+        <div class="qblock"><div>MCQ2. The cloaca collects wastes from…</div>
+          <label><input type="radio" name="qd2" value="a"> Only the digestive system</label><br/>
+          <label><input type="radio" name="qd2" value="b"> Digestive, urinary, and reproductive systems</label><br/>
+          <label><input type="radio" name="qd2" value="c"> Only the urinary system</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lungs Quiz -->
+    <div id="quiz-resp" class="qblock" style="margin-top:14px">
+      <h4>🌬️ Lungs Quiz</h4>
+      <div class="grid two">
+        <div>
+          <strong>1) Labels</strong>
+          <div id="labels-resp">
+            <span class="chip dchip" draggable="true" data-key="nares">Nostrils (nares)</span>
+            <span class="chip dchip" draggable="true" data-key="buccal">Buccal cavity</span>
+            <span class="chip dchip" draggable="true" data-key="glottis">Glottis</span>
+            <span class="chip dchip" draggable="true" data-key="lungs">Lungs</span>
+          </div>
+          <div class="grid two" style="margin-top:8px" id="drops-resp">
+            <div><div class="mini muted">Nostrils</div><div class="pill drop" data-accept="nares"></div></div>
+            <div><div class="mini muted">Buccal cavity</div><div class="pill drop" data-accept="buccal"></div></div>
+            <div><div class="mini muted">Glottis</div><div class="pill drop" data-accept="glottis"></div></div>
+            <div><div class="mini muted">Lungs</div><div class="pill drop" data-accept="lungs"></div></div>
+          </div>
+        </div>
+        <div>
+          <strong>2) Order the airflow (top = first)</strong>
+          <div id="order-resp" class="qblock" style="margin:0">
+            <div class="chip dchip" draggable="true">Nostrils</div>
+            <div class="chip dchip" draggable="true">Buccal cavity</div>
+            <div class="chip dchip" draggable="true">Glottis</div>
+            <div class="chip dchip" draggable="true">Lungs</div>
+          </div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="grid two">
+        <div class="qblock"><div>MCQ1. Frogs breathe mainly by…</div>
+          <label><input type="radio" name="qr1" value="a"> A diaphragm moving down</label><br/>
+          <label><input type="radio" name="qr1" value="b"> Buccal pumping using the mouth/throat</label><br/>
+          <label><input type="radio" name="qr1" value="c"> Gills</label>
+        </div>
+        <div class="qblock"><div>MCQ2. In addition to lungs, frogs can exchange gases through…</div>
+          <label><input type="radio" name="qr2" value="a"> Dry skin</label><br/>
+          <label><input type="radio" name="qr2" value="b"> Moist skin</label><br/>
+          <label><input type="radio" name="qr2" value="c"> Scales</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Heart Quiz -->
+    <div id="quiz-heart" class="qblock" style="margin-top:14px">
+      <h4>❤️ Heart Quiz</h4>
+      <div class="grid two">
+        <div>
+          <strong>1) Labels</strong>
+          <div id="labels-heart">
+            <span class="chip dchip" draggable="true" data-key="ra">Right Atrium</span>
+            <span class="chip dchip" draggable="true" data-key="la">Left Atrium</span>
+            <span class="chip dchip" draggable="true" data-key="vent">Ventricle</span>
+            <span class="chip dchip" draggable="true" data-key="conus">Conus/Spiral Valve</span>
+          </div>
+          <div class="grid two" style="margin-top:8px" id="drops-heart">
+            <div><div class="mini muted">Right Atrium</div><div class="pill drop" data-accept="ra"></div></div>
+            <div><div class="mini muted">Left Atrium</div><div class="pill drop" data-accept="la"></div></div>
+            <div><div class="mini muted">Ventricle</div><div class="pill drop" data-accept="vent"></div></div>
+            <div><div class="mini muted">Conus/Spiral Valve</div><div class="pill drop" data-accept="conus"></div></div>
+          </div>
+        </div>
+        <div>
+          <strong>2) Order (start at body)</strong>
+          <div id="order-heart" class="qblock" style="margin:0">
+            <div class="chip dchip" draggable="true">Body (veins)</div>
+            <div class="chip dchip" draggable="true">Right Atrium</div>
+            <div class="chip dchip" draggable="true">Ventricle</div>
+            <div class="chip dchip" draggable="true">Lungs/Skin</div>
+            <div class="chip dchip" draggable="true">Left Atrium</div>
+            <div class="chip dchip" draggable="true">Ventricle</div>
+            <div class="chip dchip" draggable="true">Body (arteries)</div>
+          </div>
+        </div>
+      </div>
+      <div class="sep"></div>
+      <div class="grid two">
+        <div class="qblock"><div>MCQ1. A frog heart has…</div>
+          <label><input type="radio" name="qh1" value="a"> 4 chambers</label><br/>
+          <label><input type="radio" name="qh1" value="b"> 3 chambers</label><br/>
+          <label><input type="radio" name="qh1" value="c"> 2 chambers</label>
+        </div>
+        <div class="qblock"><div>MCQ2. The spiral valve helps…</div>
+          <label><input type="radio" name="qh2" value="a"> Mix all blood completely</label><br/>
+          <label><input type="radio" name="qh2" value="b"> Direct blood to lungs/skin vs. body</label><br/>
+          <label><input type="radio" name="qh2" value="c"> Pump blood like a ventricle</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <button id="gradeBtn" class="btn">✅ <span data-i18n="grade">Grade All</span></button>
+      <div id="scoreOut" class="pill"><span class="emoji-lg">🏆</span> <span id="scoreVal" style="font-weight:700">0</span> / 24</div>
+    </div>
+  </section>
+
+  <!-- ========== REFLECT ========== -->
+  <section id="reflect" class="card hidden">
+    <div class="row"><span class="emoji-xl">💡</span>
+      <div><h3 style="margin:0" data-i18n="cerTitle">CER Reflection</h3>
+      <div class="muted mini" data-i18n="cerHint">Prompt: A frog after eating a fatty meal rests in cool water. Predict digestion time, breathing method, and circulation O₂. Why?</div></div>
+    </div>
+    <div class="sep"></div>
+    <div class="grid two">
+      <div>
+        <label>Claim</label>
+        <textarea id="cerC" rows="3" placeholder="One clear sentence…"></textarea>
+        <label>Evidence</label>
+        <textarea id="cerE" rows="3" placeholder="Which facts/observations support it?"></textarea>
+        <label>Reasoning</label>
+        <textarea id="cerR" rows="3" placeholder="Why does that evidence support the claim?"></textarea>
+      </div>
+      <div>
+        <div class="qblock"><strong>Self-check (3 pts)</strong>
+          <label><input type="checkbox" class="cerChk"> Clear claim</label><br/>
+          <label><input type="checkbox" class="cerChk"> Relevant evidence</label><br/>
+          <label><input type="checkbox" class="cerChk"> Logical reasoning</label>
+        </div>
+        <div class="qblock"><strong>Teacher score</strong>
+          <select id="cerScore">
+            <option value="0">0 — Not yet</option>
+            <option value="1">1 — Emerging</option>
+            <option value="2">2 — Developing</option>
+            <option value="3" selected>3 — Proficient</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TEACHER ========== -->
+  <section id="teacher" class="card hidden">
+    <div class="row"><span class="emoji-xl">📋</span>
+      <div><h3 style="margin:0">Teacher Guide</h3><div class="muted mini">Keys, pacing, and export tips.</div></div>
+    </div>
+    <div class="sep"></div>
+
+    <div class="grid two">
+      <div><strong>Answer Keys</strong>
+        <ul class="mini">
+          <li>Digestive labels: mouth, stomach, small intestine, cloaca (+ liver, gall bladder, pancreas, spleen). Order: Mouth → Esophagus → Stomach → Small Intestine → Large Intestine → Cloaca. MCQs: b, b.</li>
+          <li>Lungs labels: nostrils, buccal cavity, glottis, lungs (+ trachea, faveoli, skin). Order: Nostrils → Buccal cavity → Glottis → Lungs. MCQs: b, b.</li>
+          <li>Heart labels: RA, LA, ventricle, conus (+ systemic & pulmocutaneous arches). Order: Body (veins) → RA → Ventricle → Lungs/Skin → LA → Ventricle → Body (arteries). MCQs: b, b.</li>
+        </ul>
+      </div>
+      <div><strong>Pacing (45–60 min)</strong>
+        <ol class="mini">
+          <li>5 min — Engage (frog image & animations).</li>
+          <li>15 min — Explore with **Detailed** labels (toggle to Basic for quick review).</li>
+          <li>10–15 min — Simulators & discussion.</li>
+          <li>10–15 min — Quizzes + CER; export Word reports.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer">🧷 <span class="mini">Data stays on this device (localStorage). Exports are created locally.</span></div>
+</div>
+
+<script>
+/* ---------- I18N ---------- */
+const dict = {
+  en:{studentInfo:"Student Information",name:"Student Name",number:"Student Number",grade:"Grade",targets:"Learning Targets",
+      t1:"Trace food, air, and blood flow in a frog.",t2:"Recognize key organs and unique frog features (3-chamber heart, buccal pumping, cloaca).",
+      t3:"Use simulators to predict outcomes (digestion time, ventilation, circulation).",
+      tabExplore:"Explore",tabAnimate:"Animate",tabSim:"Simulate",tabCheck:"Check",tabReflect:"Reflect",tabTeacher:"Teacher",
+      sysDig:"Digestive",sysResp:"Lungs",sysHeart:"Heart",expDigTitle:"Explore: Frog Digestive System",
+      expRespTitle:"Explore: Frog Lungs (Buccal Pumping)",expHeartTitle:"Explore: Frog Heart (3 Chambers)",expHint:"Tap parts to highlight • Use label density for more names.",
+      animTitle:"System Animation",animStepsTitle:"Flow steps:",play:"Play",pause:"Pause",
+      simDigTitle:"Digestive Simulator",simDigHint:"Adjust peristalsis speed, meal type, and hydration to estimate digestion time.",
+      simRespTitle:"Breathing Simulator (Buccal Pump)",simRespHint:"Adjust buccal pump rate, lung volume, and skin respiration %.",
+      simHeartTitle:"Circulation Simulator (3-Chamber)",simHeartHint:"Adjust Heart Rate and Mixing Level (in ventricle) to estimate systemic O₂.",
+      output:"Output",quizTitle:"Check Your Understanding",quizHint:"Each system: label parts, order a flow, then answer MCQs.",grade:"Grade All",
+      cerTitle:"CER Reflection",cerHint:"Prompt: A frog after eating a fatty meal rests in cool water. Predict digestion time, breathing method, and circulation O₂. Why?"
+  },
+  th:{studentInfo:"ข้อมูลนักเรียน",name:"ชื่อนักเรียน",number:"เลขที่",grade:"ชั้น",targets:"เป้าหมายการเรียนรู้",
+      t1:"ติดตามการเคลื่อนของอาหาร อากาศ และเลือดในกบ",t2:"รู้จักอวัยวะสำคัญและลักษณะเฉพาะของกบ (หัวใจ 3 ห้อง การหายใจแบบ buccal pumping และคลัวก้า)",
+      t3:"ใช้ตัวจำลองเพื่อคาดการณ์ (เวลาในการย่อย การหายใจ การไหลเวียน)",
+      tabExplore:"สำรวจ",tabAnimate:"แอนิเมชัน",tabSim:"จำลอง",tabCheck:"แบบทดสอบ",tabReflect:"สะท้อนคิด",tabTeacher:"ครู",
+      sysDig:"ย่อยอาหาร",sysResp:"ปอด",sysHeart:"หัวใจ",expDigTitle:"สำรวจ: ระบบย่อยอาหารของกบ",expRespTitle:"สำรวจ: ปอดของกบ (Buccal Pump)",
+      expHeartTitle:"สำรวจ: หัวใจกบ (3 ห้อง)",expHint:"แตะเพื่อไฮไลต์ • ปรับระดับป้ายชื่อ",
+      animTitle:"แอนิเมชันระบบ",animStepsTitle:"ลำดับ:",play:"เล่น",pause:"พัก",
+      simDigTitle:"ตัวจำลองการย่อยอาหาร",simDigHint:"ปรับความเร็วเพอริสตัลซิส ประเภทอาหาร และการดื่มน้ำ เพื่อประมาณเวลาในการย่อย",
+      simRespTitle:"ตัวจำลองการหายใจ (Buccal Pump)",simRespHint:"ปรับรอบการสูบอากาศของช่องปาก ปริมาตรปอด และสัดส่วนการหายใจทางผิวหนัง",
+      simHeartTitle:"ตัวจำลองการไหลเวียน (หัวใจ 3 ห้อง)",simHeartHint:"ปรับอัตราการเต้นหัวใจและระดับการผสมในโพรงหัวใจเพื่อประมาณ O₂ ในระบบ",
+      output:"ผลลัพธ์",quizTitle:"ตรวจความเข้าใจ",quizHint:"แต่ละระบบ: ติดป้ายชื่อ จัดลำดับ แล้วทำข้อเลือกตอบ",grade:"ตรวจคะแนนทั้งหมด",
+      cerTitle:"เขียนสะท้อนแบบ CER",cerHint:"โจทย์: กินอาหารไขมันสูงแล้วพักในน้ำเย็น คาดการณ์เวลาในการย่อย วิธีหายใจ และ O₂ ในการไหลเวียน พร้อมเหตุผล"
+  }
+};
+let lang = localStorage.getItem('frog_lang') || 'en';
+function applyI18n(){ document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n'); if(dict[lang][k]) el.textContent=dict[lang][k]; }); }
+document.getElementById('langBtn').addEventListener('click',()=>{ lang=(lang==='en')?'th':'en'; localStorage.setItem('frog_lang',lang); applyI18n();});
+applyI18n();
+
+/* ---------- Tabs ---------- */
+const tabs = document.querySelectorAll('.tab');
+const sections = ['explore','animate','simulate','check','reflect','teacher'].map(id=>document.getElementById(id));
+tabs.forEach(t=>t.addEventListener('click',()=>{ tabs.forEach(x=>x.classList.remove('active')); t.classList.add('active'); const id=t.dataset.tab; sections.forEach(s=>s.classList.toggle('hidden', s.id!==id)); }));
+
+/* ---------- System switcher ---------- */
+let sys='digestive';
+const sysBtns=document.querySelectorAll('.sysBtn');
+function showSys(s){
+  sys=s; sysBtns.forEach(b=>b.classList.toggle('active', b.dataset.sys===s));
+  ['exp-digestive','exp-resp','exp-heart'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  ['sim-dig','sim-resp','sim-heart'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById({digestive:'exp-digestive',resp:'exp-resp',heart:'exp-heart'}[s]).classList.remove('hidden');
+  document.getElementById({digestive:'sim-dig',resp:'sim-resp',heart:'sim-heart'}[s]).classList.remove('hidden');
+  ['svg-dig','svg-resp','svg-heart'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById({digestive:'svg-dig',resp:'svg-resp',heart:'svg-heart'}[s]).classList.remove('hidden');
+  loadAnimSteps();
+}
+sysBtns.forEach(b=>b.addEventListener('click',()=>showSys(b.dataset.sys)));
+
+/* ---------- Explore: density toggle + highlighting ---------- */
+const infoBar=document.getElementById('infoBar');
+function setDensity(svgId, density){
+  const svg = document.getElementById(svgId);
+  svg.querySelectorAll('.pin[data-level="detail"]').forEach(p=>p.style.display = density==='detail' ? 'block':'none');
+}
+document.getElementById('digDensity').addEventListener('change',e=>setDensity('svgExpDig', e.target.value));
+document.getElementById('respDensity').addEventListener('change',e=>setDensity('svgExpResp', e.target.value));
+document.getElementById('heartDensity').addEventListener('change',e=>setDensity('svgExpHeart', e.target.value));
+setDensity('svgExpDig','detail'); setDensity('svgExpResp','detail'); setDensity('svgExpHeart','detail');
+
+function clearHighlights(){
+  document.querySelectorAll('.hit').forEach(el=>el.classList.remove('selectedGlow'));
+  infoBar.textContent = 'Selected: —';
+}
+document.querySelectorAll('.hit').forEach(el=>{
+  el.addEventListener('click',()=>{
+    document.querySelectorAll('.hit').forEach(n=>n.classList.remove('selectedGlow'));
+    el.classList.add('selectedGlow');
+    infoBar.textContent = 'Selected: ' + (el.dataset.name || '—');
+  });
+});
+
+/* ---------- ANIMATIONS ---------- */
+const nowStep=document.getElementById('nowStep'); const animSteps=document.getElementById('animSteps'); const chipsDiv=document.getElementById('animChips');
+function loadAnimSteps(){
+  animSteps.innerHTML=''; chipsDiv.innerHTML='';
+  if(sys==='digestive'){
+    ['Mouth → Esophagus','Stomach (mix/acid)','Small intestine (absorb)','Large intestine → Cloaca'].forEach(t=>{ const li=document.createElement('li'); li.textContent=t; animSteps.appendChild(li); });
+    ['peristalsis','enzymes','absorption'].forEach(t=>{ const sp=document.createElement('span'); sp.className='chip'; sp.textContent='🧪 '+t; chipsDiv.appendChild(sp); });
+  } else if(sys==='resp'){
+    ['Nostrils open → air to buccal','Glottis opens → lungs inflate','Glottis closes → air out (reverse)'].forEach(t=>{ const li=document.createElement('li'); li.textContent=t; animSteps.appendChild(li); });
+    ['inhale','exhale','skin O₂'].forEach(t=>{ const sp=document.createElement('span'); sp.className='chip'; sp.textContent=(t==='inhale'?'💨 ':'😮‍💨 ')+t; chipsDiv.appendChild(sp); });
+  } else {
+    ['Veins → Right Atrium','To Ventricle','Split: to Lungs/Skin (blue) or Body (red)','Lungs → Left Atrium → Ventricle'].forEach(t=>{ const li=document.createElement('li'); li.textContent=t; animSteps.appendChild(li); });
+    ['deoxy (blue)','oxy (red)','spiral valve'].forEach(t=>{ const sp=document.createElement('span'); sp.className='chip'; sp.textContent=(t.includes('blue')?'🔵 ':'🔴 ')+t; chipsDiv.appendChild(sp); });
+  }
+}
+let playing=false, paused=false, rafId=null, t0=0, elapsed=0, phase=0;
+function ease(t){ return t<0.5?2*t*t:-1+(4-2*t)*t; }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function moveOnPath(dot, path, t){ const L=path.getTotalLength(); const pt=path.getPointAtLength(L*t); dot.setAttribute('cx',pt.x); dot.setAttribute('cy',pt.y); }
+function animFrame(ts){
+  if(!playing){ return; }
+  if(paused){ rafId=requestAnimationFrame(animFrame); return; }
+  if(!t0) t0=ts-elapsed;
+  const dur=1800; const t=Math.min(1,(ts-t0)/dur);
+
+  if(sys==='digestive'){
+    moveOnPath(document.getElementById('digDot'), document.getElementById('digPath'), t);
+  }else if(sys==='resp'){
+    const air1=document.getElementById('air1'), air2=document.getElementById('air2');
+    const inh1=document.getElementById('airIn'), toL=document.getElementById('toL'), toR=document.getElementById('toR'), out=document.getElementById('airOut');
+    const lungL=document.getElementById('lungL'), lungR=document.getElementById('lungR'), buccal=document.getElementById('buccal');
+    if(phase===0){ // inhale
+      moveOnPath(air1, inh1, t); moveOnPath(air2, toR, t);
+      const s=lerp(1,1.1,ease(t)); lungL.setAttribute('transform',`scale(${s})`); lungR.setAttribute('transform',`scale(${s})`);
+      buccal.setAttribute('transform',`translate(0,${lerp(0,6,ease(t))})`);
+    }else{ // exhale
+      moveOnPath(air1, out, t); moveOnPath(air2, toL, 1-t);
+      const s=lerp(1.1,1,ease(t)); lungL.setAttribute('transform',`scale(${s})`); lungR.setAttribute('transform',`scale(${s})`);
+      buccal.setAttribute('transform',`translate(0,${lerp(6,0,ease(t))})`);
+    }
+  }else{ // heart
+    const b=document.getElementById('bdot'), r=document.getElementById('rdot');
+    const hb1=document.getElementById('hb1'), hb2=document.getElementById('hb2'), hb3=document.getElementById('hb3'), hb4=document.getElementById('hb4');
+    if(phase===0){ moveOnPath(b,hb1,t); moveOnPath(r,hb2,t); }
+    else if(phase===1){ moveOnPath(b,hb3,t); moveOnPath(r,hb4,t); }
+  }
+
+  if(t>=1){ phase=(phase+1)%((sys==='resp'||sys==='heart')?2:1); t0=ts; elapsed=0; }
+  rafId=requestAnimationFrame(animFrame);
+}
+function play(){ if(playing) return; playing=true; paused=false; rafId=requestAnimationFrame(animFrame); nowStep.textContent='Playing'; }
+function pause(){ paused=true; elapsed=performance.now()-(t0||performance.now()); nowStep.textContent='Paused'; }
+function restart(){
+  playing=false; paused=false; cancelAnimationFrame(rafId); t0=0; elapsed=0; phase=0; nowStep.textContent='Ready';
+  document.getElementById('digDot').setAttribute('cx',250); document.getElementById('digDot').setAttribute('cy',145);
+  ['lungL','lungR','buccal'].forEach(id=>{ const el=document.getElementById(id); if(el) el.removeAttribute('transform'); });
+  ['air1','air2'].forEach(id=>{ const el=document.getElementById(id); if(el){ el.setAttribute('cx',440); el.setAttribute('cy',120);} });
+  document.getElementById('bdot').setAttribute('cx',360); document.getElementById('bdot').setAttribute('cy',110);
+  document.getElementById('rdot').setAttribute('cx',510); document.getElementById('rdot').setAttribute('cy',160);
+}
+document.getElementById('playBtn').addEventListener('click', play);
+document.getElementById('pauseBtn').addEventListener('click', pause);
+document.getElementById('restartBtn').addEventListener('click', ()=>{ restart(); play(); });
+
+/* ---------- Simulators ---------- */
+const per=document.getElementById('per'), meal=document.getElementById('meal'), hyd=document.getElementById('hyd');
+const perVal=document.getElementById('perVal'), mealVal=document.getElementById('mealVal'), hydVal=document.getElementById('hydVal');
+const digTime=document.getElementById('digTime'), absorbText=document.getElementById('absorbText'), digBar=document.getElementById('digBar'), simDigComment=document.getElementById('simDigComment');
+function updDig(){
+  perVal.textContent=per.value; mealVal.textContent=meal.value.charAt(0).toUpperCase()+meal.value.slice(1); hydVal.textContent=hyd.value;
+  const base=10; const mealK={mixed:1, protein:1.1, fat:1.35, carb:0.9}[meal.value];
+  const speed=per.value/60; const water=1 - (hyd.value-50)/200;
+  const t = Math.max(4, base*mealK/(speed) * water);
+  digTime.textContent=t.toFixed(1);
+  absorbText.textContent = (hyd.value>=70 && per.value>=80) ? 'Efficient' : (hyd.value<40 ? 'Low' : 'Normal');
+  digBar.style.width = Math.min(100, (12/t)*100) + '%';
+  simDigComment.textContent = meal.value==='fat' ? 'High fat slows gastric emptying.' : 'Hydration and smooth peristalsis speed digestion.';
+  localStorage.setItem('frogDigSim', JSON.stringify({per:per.value,meal:meal.value,hyd:hyd.value}));
+}
+const bpr=document.getElementById('bpr'), lvol=document.getElementById('lvol'), skin=document.getElementById('skin');
+const bpVal=document.getElementById('bpVal'), lvVal=document.getElementById('lvVal'), skinVal=document.getElementById('skinVal');
+const ventNum=document.getElementById('ventNum'), o2Text=document.getElementById('o2Text'), ventBar=document.getElementById('ventBar'), simRespComment=document.getElementById('simRespComment');
+function clamp(v,lo,hi){ return Math.max(lo, Math.min(hi,v)); }
+function updResp(){
+  bpVal.textContent=bpr.value; lvVal.textContent=lvol.value; skinVal.textContent=skin.value;
+  const VE = bpr.value * lvol.value;
+  ventNum.textContent = VE.toFixed(0);
+  const o2 = Math.min(100, Math.round( (VE/800)*60 + Number(skin.value) ));
+  o2Text.textContent = o2<60 ? 'Low' : o2>95 ? 'High' : 'Normal';
+  ventBar.style.width = clamp(VE/15,0,100)+'%';
+  simRespComment.textContent = skin.value>=40 ? 'High skin uptake helps even with low lung ventilation.' : 'Raise pump rate or volume to increase ventilation.';
+  localStorage.setItem('frogRespSim', JSON.stringify({bpr:bpr.value,lvol:lvol.value,skin:skin.value}));
+}
+const hr=document.getElementById('hr'), mix=document.getElementById('mix');
+const hrVal=document.getElementById('hrVal'), mixVal=document.getElementById('mixVal');
+const coNum=document.getElementById('coNum'), sysO2=document.getElementById('sysO2'), coBar=document.getElementById('coBar'), simHeartComment=document.getElementById('simHeartComment');
+function updHeart(){
+  hrVal.textContent=hr.value; mixVal.textContent=mix.value;
+  const CO = (hr.value * 60) / 1000 * 1.0;
+  const o2 = Math.max(60, Math.round(95 - mix.value*0.3));
+  coNum.textContent=CO.toFixed(1);
+  sysO2.textContent=o2;
+  coBar.style.width = clamp(CO*10,0,100)+'%';
+  simHeartComment.textContent = mix.value>=60 ? 'More mixing → lower systemic O₂.' : 'Lower mixing keeps O₂ higher.';
+  localStorage.setItem('frogHeartSim', JSON.stringify({hr:hr.value,mix:mix.value}));
+}
+[per,meal,hyd].forEach(el=>el.addEventListener('input',updDig));
+[bpr,lvol,skin].forEach(el=>el.addEventListener('input',updResp));
+[hr,mix].forEach(el=>el.addEventListener('input',updHeart));
+
+/* ---------- Drag & Drop with tap fallback ---------- */
+let selectedChip=null;
+function clearSel(){ document.querySelectorAll('.chip.selected').forEach(c=>c.classList.remove('selected')); selectedChip=null; }
+function initChips(){
+  document.querySelectorAll('.dchip').forEach(ch=>{
+    ch.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain','drag'); e.dataTransfer.setDragImage(ch,10,10); ch.classList.add('selected'); selectedChip=ch; });
+    ch.addEventListener('dragend',()=>clearSel());
+    ch.addEventListener('click',()=>{ if(selectedChip===ch){ clearSel(); } else { clearSel(); selectedChip=ch; ch.classList.add('selected'); } });
+  });
+}
+function handleDrop(zone){
+  if(!selectedChip) return;
+  if(zone.hasAttribute('data-accept')){ zone.innerHTML=''; zone.appendChild(selectedChip); }
+  else{ zone.insertBefore(selectedChip, zone.firstElementChild||null); }
+  clearSel();
+}
+function initDropzones(){
+  document.querySelectorAll('[data-accept], #order-dig, #order-resp, #order-heart').forEach(zone=>{
+    zone.addEventListener('dragover',e=>{ e.preventDefault(); zone.classList.add('highlight'); });
+    zone.addEventListener('dragleave',()=>zone.classList.remove('highlight'));
+    zone.addEventListener('drop',e=>{ e.preventDefault(); zone.classList.remove('highlight'); handleDrop(zone); });
+    zone.addEventListener('click',()=>handleDrop(zone)); // tap-to-place
+  });
+}
+
+/* ---------- Teacher Mode ---------- */
+const teacherBtn=document.getElementById('teacherBtn'); const teachDot=document.getElementById('teachDot');
+let teacherMode = localStorage.getItem('frogTeacher')==='1';
+function applyTeacher(){
+  teachDot.style.background = teacherMode ? '#22c55e' : '#94a3b8';
+  teachDot.style.boxShadow = teacherMode ? '0 0 0 3px rgba(34,197,94,.25)' : 'none';
+  const mcqKeys = { qd1:'b', qd2:'b', qr1:'b', qr2:'b', qh1:'b', qh2:'b' };
+  document.querySelectorAll('#check label').forEach(l=>l.classList.remove('highlight'));
+  if(teacherMode){
+    for(const q in mcqKeys){
+      const sel=document.querySelector(`input[name="${q}"][value="${mcqKeys[q]}"]`);
+      sel?.parentElement?.classList.add('highlight');
+    }
+    // ghost labels in empty drops
+    document.querySelectorAll('[data-accept]').forEach(z=>{
+      if(!z.firstElementChild){
+        const key=z.dataset.accept, ghost=document.createElement('span');
+        ghost.className='chip'; ghost.style.opacity=.5;
+        ghost.textContent=({
+          mouth:'Mouth', stomach:'Stomach', small:'Small Intestine', cloaca:'Cloaca',
+          nares:'Nostrils (nares)', buccal:'Buccal cavity', glottis:'Glottis', lungs:'Lungs',
+          ra:'Right Atrium', la:'Left Atrium', vent:'Ventricle', conus:'Conus/Spiral Valve'
+        })[key] || key;
+        z.appendChild(ghost);
+      }
+    });
+  } else {
+    // remove ghosts (keep student labels)
+    document.querySelectorAll('[data-accept]').forEach(z=>{
+      Array.from(z.children).forEach(c=>{ if(!c.dataset.key) c.remove(); });
+    });
+  }
+}
+teacherBtn.addEventListener('click',()=>{ teacherMode=!teacherMode; localStorage.setItem('frogTeacher', teacherMode?'1':'0'); applyTeacher(); });
+
+/* ---------- Grading (24 pts) ---------- */
+function gradeSection(sectionId, orderId, mcqMap, firstText, lastText){
+  let score=0;
+  const wrap=document.getElementById(sectionId);
+  wrap.querySelectorAll('[data-accept]').forEach(z=>{
+    const want=z.dataset.accept; const got=z.firstElementChild?.dataset?.key || '';
+    if(want===got){ score++; z.classList.add('highlight'); } else { z.classList.remove('highlight'); }
+  });
+  const ord=Array.from(document.querySelectorAll(`#${orderId} .chip`)).map(x=>x.textContent.trim());
+  if(ord[0]===firstText) score++;
+  if(ord[ord.length-1]===lastText) score++;
+  for(const q in mcqMap){ const v=(wrap.querySelector(`input[name="${q}"]:checked`)||{}).value; if(v===mcqMap[q]) score++; }
+  return score; // 8 per system
+}
+function gradeAll(){
+  const s1=gradeSection('quiz-dig','order-dig',{qd1:'b',qd2:'b'},'Mouth','Cloaca');
+  const s2=gradeSection('quiz-resp','order-resp',{qr1:'b',qr2:'b'},'Nostrils','Lungs');
+  const s3=gradeSection('quiz-heart','order-heart',{qh1:'b',qh2:'b'},'Body (veins)','Body (arteries)');
+  const total=s1+s2+s3; document.getElementById('scoreVal').textContent=total;
+  localStorage.setItem('frogScore', String(total));
+  return total;
+}
+document.getElementById('gradeBtn').addEventListener('click',gradeAll);
+
+/* ---------- Export (.docx if ready else .doc) ---------- */
+const exportBtn=document.getElementById('exportBtn'), exportStatus=document.getElementById('exportStatus');
+function downloadBlob(blob, filename){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function buildHtmlReport(p){
+  const css=`<style>body{font-family:Arial,"Noto Sans Thai",sans-serif;line-height:1.4} table{border-collapse:collapse} td,th{border:1px solid #333;padding:6px 10px} h2{margin-top:18px}</style>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Frog Systems Report</title>${css}</head><body>
+  <h1>SMBP 2.4 • Frog Systems Report</h1>
+  <div>Student: <b>${p.name||''}</b> | No.: <b>${p.num||''}</b> | Grade: <b>${p.grade||''}</b></div>
+  <div style="color:#444;font-size:12px;margin-bottom:8px">School: Chalermkwansatree School, Phitsanulok — Teachers: MD Showket Hasan, Teacher Aoi</div>
+
+  <h2>Digestive Simulator</h2>
+  <table><tr><th>Peristalsis %</th><td>${p.dig.per}</td><th>Meal</th><td>${p.dig.meal}</td><th>Hydration %</th><td>${p.dig.hyd}</td></tr>
+  <tr><th>Time (h)</th><td>${p.dig.time}</td><th>Absorption</th><td>${p.dig.abs}</td><th></th><td></td></tr></table>
+
+  <h2>Lungs Simulator</h2>
+  <table><tr><th>Pump Rate</th><td>${p.resp.bpr}</td><th>Lung Vol (mL)</th><td>${p.resp.lvol}</td><th>Skin %</th><td>${p.resp.skin}</td></tr>
+  <tr><th>Vent (mL/min)</th><td>${p.resp.ve}</td><th>O₂</th><td>${p.resp.o2}</td><th></th><td></td></tr></table>
+
+  <h2>Heart Simulator</h2>
+  <table><tr><th>HR (bpm)</th><td>${p.heart.hr}</td><th>Mixing %</th><td>${p.heart.mix}</td></tr>
+  <tr><th>CO (L/min)</th><td>${p.heart.co}</td><th>Systemic O₂ %</th><td>${p.heart.o2}</td></tr></table>
+
+  <h2>Assessment</h2><p><b>Total score:</b> ${p.score} / 24</p>
+
+  <h2>CER Reflection</h2>
+  <p><b>Claim:</b> ${p.cerC||''}</p>
+  <p><b>Evidence:</b> ${p.cerE||''}</p>
+  <p><b>Reasoning:</b> ${p.cerR||''}</p>
+  <p><b>Teacher CER score (0–3):</b> ${p.cerScore||'—'}</p>
+  </body></html>`;
+}
+async function tryDocxExport(p){
+  if(!window._docxReady || !window.docx) return false;
+  try{
+    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, HeadingLevel } = window.docx;
+    const row = (...cells)=>new TableRow({children:cells.map(c=>new TableCell({children:[new Paragraph(String(c))]}))});
+    const doc = new Document({ sections:[{ children:[
+      new Paragraph({ text:"SMBP 2.4 • Frog Systems Report", heading:HeadingLevel.TITLE }),
+      new Paragraph({ text:`Student: ${p.name} | No.: ${p.num} | Grade: ${p.grade}` }),
+      new Paragraph({ text:"School: Chalermkwansatree School, Phitsanulok — Teachers: MD Showket Hasan, Teacher Aoi", spacing:{ after:200 }}),
+
+      new Paragraph({ text:"Digestive Simulator", heading:HeadingLevel.HEADING_2 }),
+      new Table({ rows:[ row("Peristalsis %", p.dig.per, "Meal", p.dig.meal, "Hydration %", p.dig.hyd),
+                         row("Time (h)", p.dig.time, "Absorption", p.dig.abs, "", "") ]}),
+
+      new Paragraph({ text:"Lungs Simulator", heading:HeadingLevel.HEADING_2 }),
+      new Table({ rows:[ row("Pump Rate", p.resp.bpr, "Lung Vol (mL)", p.resp.lvol, "Skin %", p.resp.skin),
+                         row("Vent (mL/min)", p.resp.ve, "O₂", p.resp.o2, "", "") ]}),
+
+      new Paragraph({ text:"Heart Simulator", heading:HeadingLevel.HEADING_2 }),
+      new Table({ rows:[ row("HR (bpm)", p.heart.hr, "Mixing %", p.heart.mix, "", ""),
+                         row("CO (L/min)", p.heart.co, "Systemic O₂ %", p.heart.o2, "", "") ]}),
+
+      new Paragraph({ text:"Assessment", heading:HeadingLevel.HEADING_2 }),
+      new Paragraph({ children:[ new TextRun({ text:`Total score: ${p.score} / 24`, bold:true }) ]}),
+
+      new Paragraph({ text:"CER Reflection", heading:HeadingLevel.HEADING_2 }),
+      new Paragraph({ text:`Claim: ${p.cerC}` }),
+      new Paragraph({ text:`Evidence: ${p.cerE}` }),
+      new Paragraph({ text:`Reasoning: ${p.cerR}` }),
+      new Paragraph({ text:`Teacher CER score (0–3): ${p.cerScore}`, spacing:{ after:200 } })
+    ]}]});
+    const blob = await Packer.toBlob(doc);
+    downloadBlob(blob, `SMBP2.4_FrogSystems_Report_${p.name||'Student'}.docx`);
+    return true;
+  }catch(e){ console.error(e); return false; }
+}
+document.getElementById('exportBtn').addEventListener('click', async ()=>{
+  exportBtn.disabled=true; exportStatus.textContent = lang==='th' ? 'กำลังสร้างเอกสาร…' : 'Generating report…';
+  const score = gradeAll(); // ensure latest score
+  const payload = {
+    name:document.getElementById('sName').value||'',
+    num:document.getElementById('sNum').value||'',
+    grade:document.getElementById('sGrade').value||'8',
+    dig:{ per:per.value, meal:meal.value, hyd:hyd.value, time:digTime.textContent, abs:absorbText.textContent },
+    resp:{ bpr:bpr.value, lvol:lvol.value, skin:skin.value, ve:ventNum.textContent, o2:o2Text.textContent },
+    heart:{ hr:hr.value, mix:mix.value, co:coNum.textContent, o2:sysO2.textContent },
+    score,
+    cerC:document.getElementById('cerC').value||'',
+    cerE:document.getElementById('cerE').value||'',
+    cerR:document.getElementById('cerR').value||'',
+    cerScore:document.getElementById('cerScore').value||'—'
+  };
+  // wait briefly for docx if it’s still loading
+  for(let i=0;i<10 && !window._docxReady;i++){ await new Promise(r=>setTimeout(r,100)); }
+  const ok = await tryDocxExport(payload);
+  if(!ok){
+    const html = buildHtmlReport(payload);
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+    downloadBlob(blob, `SMBP2.4_FrogSystems_Report_${payload.name||'Student'}.doc`);
+    exportStatus.textContent = lang==='th' ? 'ดาวน์โหลดแล้ว (.doc)' : 'Downloaded (.doc)';
+  }else{
+    exportStatus.textContent = lang==='th' ? 'ดาวน์โหลดแล้ว (.docx)' : 'Downloaded (.docx)';
+  }
+  exportBtn.disabled=false; setTimeout(()=>exportStatus.textContent='',4000);
+});
+
+/* ---------- Persist basics ---------- */
+['sName','sNum','sGrade'].forEach(id=>{
+  const el=document.getElementById(id); const k='frog_'+id;
+  el.value = localStorage.getItem(k) || el.value; el.addEventListener('input',()=>localStorage.setItem(k, el.value));
+});
+function restoreSim(){
+  const d=JSON.parse(localStorage.getItem('frogDigSim')||'null'); if(d){ per.value=d.per; meal.value=d.meal; hyd.value=d.hyd; }
+  const r=JSON.parse(localStorage.getItem('frogRespSim')||'null'); if(r){ bpr.value=r.bpr; lvol.value=r.lvol; skin.value=r.skin; }
+  const h=JSON.parse(localStorage.getItem('frogHeartSim')||'null'); if(h){ hr.value=h.hr; mix.value=h.mix; }
+}
+restoreSim(); updDig(); updResp(); updHeart(); showSys('digestive'); loadAnimSteps(); restart(); initChips(); initDropzones(); applyTeacher();
+</script>
+</body>
+</html>
